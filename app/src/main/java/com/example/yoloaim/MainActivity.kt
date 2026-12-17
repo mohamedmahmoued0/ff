@@ -81,6 +81,16 @@ class MainActivity : Activity() {
         }
         layout.addView(captureButton)
 
+        val stopButton = Button(this).apply {
+            text = "إيقاف الخدمة"
+            setOnClickListener {
+                stopService(Intent(this@MainActivity, OverlayService::class.java))
+                showStatus(false)
+                toast("تم طلب إيقاف الخدمة")
+            }
+        }
+        layout.addView(stopButton)
+
         setContentView(layout)
     }
 
@@ -94,6 +104,12 @@ class MainActivity : Activity() {
             registerReceiver(statusReceiver, filter)
         }
         showStatus(readRunningStatus())
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Refresh after returning from Android's overlay-permission settings screen.
+        if (::statusText.isInitialized) showStatus(readRunningStatus())
     }
 
     override fun onStop() {

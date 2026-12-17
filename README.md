@@ -1,45 +1,24 @@
-# YoloAim (Android/Kotlin starter)
+# YoloAim
 
-- Minimum Android: 8.0 / API 26
-- No Root, no AccessibilityService, no JitPack NCNN dependency.
-- Screen capture uses MediaProjection and the overlay uses SYSTEM_ALERT_WINDOW.
-- `YoloDetector.detect()` currently returns an empty list safely. Therefore this project
-  can start the capture/overlay flow but does **not** perform object detection yet.
-- The capture lifecycle includes guards against duplicate permission requests, duplicate
-  service starts, and repeated cleanup callbacks.
-- No AccessibilityService is declared or used.
+Android starter project with a simple running/stopped status screen and MediaProjection foreground-service lifecycle.
 
-## Optional model export (on a machine with Python)
+## Build APK with GitHub Actions
 
-```bash
-python -m pip install --upgrade ultralytics
-yolo export model=yolov8n.pt format=ncnn
-```
+1. Upload the **contents of this folder** to the root of your GitHub repository (so `.github/` and `app/` are at the repository root).
+2. Open the repository's **Actions** tab.
+3. Select **Android CI** and choose **Run workflow**, or push a commit.
+4. When the run finishes successfully, open the run and download the `YoloAim-debug-apk` artifact.
 
-Ultralytics normally creates a directory such as `yolov8n_ncnn_model/` containing
-`*.param` and `*.bin`. Copy the matching files to:
+## Current functionality and limitations
 
-`app/src/main/assets/yolov8n.param`
-`app/src/main/assets/yolov8n.bin`
+- The app requests Android screen-capture permission and starts a foreground service.
+- The status panel displays green while the capture service reports that its virtual display started, and red when stopped or failed.
+- The app includes a stop button and refreshes its displayed status when returning from Android settings.
+- `YoloDetector.detect()` is intentionally a placeholder and returns an empty list. No object detection or automatic aiming functionality is implemented.
+- This project has not been device-tested. A successful GitHub build only confirms compilation; test installation and screen-capture permission on the target phone.
 
-Exporting the model alone does not add an NCNN runtime. Build or obtain a compatible
-Android NCNN JNI library yourself and place it under `app/src/main/jniLibs/<abi>/`,
-then implement the JNI bridge and inference/post-processing in `YoloDetector.kt`.
-Do not add a JitPack dependency.
+## Requirements
 
-## Build
-
-Open the folder in Android Studio, or run:
-
-```bash
-gradle :app:assembleDebug
-```
-
-GitHub Actions builds the debug APK and uploads it as `YoloAim-debug-apk`.
-
-
-## Important validation note
-
-The source was reviewed and the capture lifecycle was hardened, but this environment did
-not have Gradle or the Android SDK installed, so a fresh APK build could not be run here.
-Please build it in Android Studio and share the Logcat error if it still closes.
+- Android Studio is not required on your PC if you use the included GitHub Actions workflow.
+- Minimum Android version: Android 8.0 (API 26).
+- The workflow builds a debug APK using Java 17, Gradle 8.2, and Android SDK 34.
